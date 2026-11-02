@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-cacau-50: #faf6f3;
+  --color-cacau-100: #f1e8e1;
+  --color-cacau-200: #e2cfc1;
+  --color-cacau-300: #c9a891;
+  --color-cacau-400: #a9806a;
+  --color-cacau-500: #8a614d;
+  --color-cacau-600: #6f4a3a;
+  --color-cacau-700: #5a3a2d;
+  --color-cacau-800: #462c22;
+  --color-cacau-900: #2e1c16;
+
+  --color-rosa-50: #fdf3f5;
+  --color-rosa-100: #fbe4ea;
+  --color-rosa-200: #f6c9d5;
+  --color-rosa-300: #f0a7bb;
+  --color-rosa-400: #e57d9a;
+  --color-rosa-500: #d6577c;
+  --color-rosa-600: #bd3d63;
+  --color-rosa-700: #9d2f51;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  @apply bg-cacau-50 text-cacau-900 antialiased;
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+}
+
+/* Tailwind v4 usa cursor padrão nos botões; aqui todo elemento clicável mostra a mãozinha */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+summary,
+select,
+input[type="checkbox"],
+input[type="radio"],
+input[type="date"],
+input[type="submit"],
+label[for],
+a[href] {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Foco visível para navegação por teclado (o mouse não dispara :focus-visible) */
+:focus-visible {
+  outline: 2px solid var(--color-rosa-400);
+  outline-offset: 2px;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Áreas seguras (notch / barra de gestos) quando instalado como PWA */
+.safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+@media (max-width: 767px) {
+  /* espaço para a barra de abas fixa */
+  main { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+}
+
+/* Alvos de toque confortáveis em telas touch */
+@media (pointer: coarse) {
+  button:not([role="switch"]), select, input:not([type="checkbox"]) { min-height: 2.5rem; }
+}
+
+@media (display-mode: standalone) {
+  body { user-select: none; -webkit-user-select: none; }
+  input, textarea { user-select: text; -webkit-user-select: text; }
+}
