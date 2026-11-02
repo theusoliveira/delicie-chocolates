@@ -1,8 +1,7 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { clearFailures, lockedFor, registerFailure } from "@/lib/rate-limit";
 import { createSessionToken, safeEqual, SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/session";
 import type { ActionState } from "@/lib/types";
 
@@ -16,22 +15,15 @@ export async function login(_: ActionState, formData: FormData): Promise<ActionS
     return { ok: false, message: "Login indisponível no momento. Contate o administrador." };
   }
 
-  const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
-  const wait = lockedFor(ip);
-  if (wait > 0) return { ok: false, message: `Muitas tentativas. Tente novamente em ${Math.ceil(wait / 60)} min.` };
-
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   // avalia os dois para não revelar qual deles errou pelo tempo de resposta
   const [emailOk, passwordOk] = await Promise.all([safeEqual(email, expectedEmail), safeEqual(password, expectedPassword)]);
   if (!emailOk || !passwordOk) {
-    registerFailure(ip);
     await sleep(600); // desacelera tentativas em sequência
     return { ok: false, message: "E-mail ou senha incorretos." };
   }
 
-  clearFailures(ip);
   (await cookies()).set(SESSION_COOKIE, await createSessionToken(), {
     httpOnly: true,
     sameSite: "lax",
