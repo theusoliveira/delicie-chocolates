@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ClipboardList } from "lucide-react";
 import { deleteQuotation } from "@/actions/quotations";
 import { DeleteButton } from "@/components/forms";
+import { LinkifiedText } from "@/components/linkified-text";
 import { Modal } from "@/components/modal";
 import { QuotationForm } from "@/components/quotation-form";
 import { SearchableTable } from "@/components/searchable-table";
@@ -37,7 +38,7 @@ export default async function CotacoesPage() {
               <Td className="whitespace-nowrap">{formatDate(q.quotedAt)}</Td>
               <Td>
                 <p className="font-medium">{q.itemName}</p>
-                {q.notes && <p className="text-xs text-cacau-500">{q.notes}</p>}
+                {q.notes && <LinkifiedText text={q.notes} className="max-w-[16rem] text-xs text-cacau-500" />}
               </Td>
               <Td><Badge tone={q.itemType === "produto" ? "rosa" : "neutral"}>{q.itemType}</Badge></Td>
               <Td className="font-medium">{formatBRL(q.price)}</Td>

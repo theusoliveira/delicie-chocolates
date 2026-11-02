@@ -4,6 +4,7 @@ import { deleteProduct } from "@/actions/products";
 import { ProductSwitch } from "@/components/product-switch";
 import { DeleteButton } from "@/components/forms";
 import { ProductForm } from "@/components/entity-forms";
+import { LinkifiedText } from "@/components/linkified-text";
 import { Modal } from "@/components/modal";
 import { SearchableTable } from "@/components/searchable-table";
 import { Card, PageHeader, RowActions, Td } from "@/components/ui";
@@ -34,7 +35,7 @@ export default async function ProdutosPage() {
             <tr key={p.id} className={p.active ? "" : "opacity-50"}>
               <Td>
                 <p className="font-medium">{p.name}</p>
-                {p.description && <p className="text-xs text-cacau-500">{p.description}</p>}
+                {p.description && <LinkifiedText text={p.description} className="max-w-[16rem] text-xs text-cacau-500" />}
               </Td>
               <Td className="whitespace-nowrap">{formatBRL(p.price)} <span className="text-cacau-500">/{p.unit}</span></Td>
               <Td>

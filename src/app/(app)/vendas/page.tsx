@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ShoppingBag } from "lucide-react";
 import { deleteSale } from "@/actions/sales";
 import { DeleteButton } from "@/components/forms";
+import { LinkifiedText } from "@/components/linkified-text";
 import { Modal } from "@/components/modal";
 import { SaleForm } from "@/components/sale-form";
 import { SearchableTable } from "@/components/searchable-table";
@@ -46,7 +47,7 @@ export default async function VendasPage() {
                 <Td className="whitespace-nowrap">{formatDate(s.soldAt)}</Td>
                 <Td>
                   {s.customer ?? <span className="text-cacau-500">—</span>}
-                  {s.notes && <p className="text-xs text-cacau-500">{s.notes}</p>}
+                  {s.notes && <LinkifiedText text={s.notes} className="max-w-[16rem] text-xs text-cacau-500" />}
                 </Td>
                 <Td>
                   <ul className="space-y-0.5 text-xs">
