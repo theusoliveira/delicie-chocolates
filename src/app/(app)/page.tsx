@@ -1,25 +1,48 @@
 import Link from "next/link";
 import { LayoutDashboard } from "lucide-react";
-import { Card, PageHeader } from "@/components/ui";
-import { getDashboard } from "@/lib/queries";
-import { formatBRL } from "@/lib/format";
+import { Card, Input, PageHeader } from "@/components/ui";
+import { currentMonthRange, getDashboard } from "@/lib/queries";
+import { formatBRL, formatDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
-  const d = await getDashboard();
-  const month = new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
+const isDate = (v: unknown): v is string =>
+  typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
+
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ de?: string; ate?: string }> }) {
+  const sp = await searchParams;
+  const def = currentMonthRange();
+  let start = isDate(sp.de) ? sp.de : def.start;
+  let end = isDate(sp.ate) ? sp.ate : def.end;
+  if (start > end) [start, end] = [end, start];
+  const d = await getDashboard(start, end);
+  const isDefault = start === def.start && end === def.end;
+  const period = isDefault
+    ? new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "America/Sao_Paulo" })
+    : `${formatDate(start)} a ${formatDate(end)}`;
 
   const stats = [
-    { label: "Vendas no mês", value: formatBRL(d.revenue), hint: `${d.salesCount} venda(s)` },
-    { label: "Compras no mês", value: formatBRL(d.cost), hint: "Insumos" },
+    { label: "Vendas no período", value: formatBRL(d.revenue), hint: `${d.salesCount} venda(s)` },
+    { label: "Compras no período", value: formatBRL(d.cost), hint: "Insumos" },
     { label: "Resultado", value: formatBRL(d.profit), hint: "Vendas − compras", tone: d.profit >= 0 ? "text-emerald-700" : "text-red-700" },
     { label: "Produtos ativos", value: String(d.productsCount), hint: "No catálogo" },
   ];
 
   return (
     <>
-      <PageHeader title="Olá, Deliciê! 💗" subtitle={`Resumo de ${month}`} icon={<LayoutDashboard />} />
+      <PageHeader title="Olá, Deliciê! 💗" subtitle={`Resumo de ${period} · só vendas pagas`} icon={<LayoutDashboard />} />
+      <form method="get" className="mb-6 flex flex-wrap items-end gap-3 rounded-2xl border border-cacau-100 bg-white p-4 shadow-sm">
+        <label className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium uppercase tracking-wide text-cacau-500">Data início</span>
+          <Input name="de" type="date" defaultValue={start} required />
+        </label>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium uppercase tracking-wide text-cacau-500">Data fim</span>
+          <Input name="ate" type="date" defaultValue={end} required />
+        </label>
+        <button type="submit" className="rounded-lg bg-rosa-600 px-4 py-2 text-sm font-medium text-white hover:bg-rosa-700">Filtrar</button>
+        {!isDefault && <Link href="/" className="py-2 text-sm font-medium text-rosa-600 hover:text-rosa-700">Mês atual</Link>}
+      </form>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => (
           <Card key={s.label}>
@@ -31,9 +54,9 @@ export default async function HomePage() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card title="Mais vendidos no mês">
+        <Card title="Mais vendidos no período">
           {d.topProducts.length === 0 ? (
-            <p className="text-sm text-cacau-500">Nenhuma venda este mês ainda.</p>
+            <p className="text-sm text-cacau-500">Nenhuma venda paga no período.</p>
           ) : (
             <ul className="space-y-3">
               {d.topProducts.map((p, i) => (

@@ -5,6 +5,7 @@ import { DeleteButton } from "@/components/forms";
 import { LinkifiedText } from "@/components/linkified-text";
 import { Modal } from "@/components/modal";
 import { SaleForm } from "@/components/sale-form";
+import { SalePaidCheckbox } from "@/components/sale-paid-checkbox";
 import { SearchableTable } from "@/components/searchable-table";
 import { Card, PageHeader, RowActions, Td } from "@/components/ui";
 import { getProducts, getSales } from "@/lib/queries";
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function VendasPage() {
   const [products, sales] = await Promise.all([getProducts(), getSales()]);
   const active = products.filter((p) => p.active).map(({ id, name, price, unit }) => ({ id, name, price, unit }));
-  const total = sales.reduce((acc, s) => acc + Number(s.total), 0);
+  const total = sales.reduce((acc, s) => acc + (s.paid ? Number(s.total) : 0), 0);
   const today = todayISO();
 
   return (
@@ -27,9 +28,9 @@ export default async function VendasPage() {
         icon={<ShoppingBag />}
         action={<Modal variant="new" label="Nova venda" title="Nova venda" size="lg"><SaleForm products={active} today={today} /></Modal>}
       />
-      <Card title="Histórico de vendas" action={<span className="text-sm text-cacau-500">Total: <b className="text-cacau-900">{formatBRL(total)}</b></span>}>
+      <Card title="Histórico de vendas" action={<span className="text-sm text-cacau-500">Total pago:<b className="text-cacau-900">{formatBRL(total)}</b></span>}>
         <SearchableTable
-          head={["Data", "Cliente", "Itens", "Pagamento", "Entrega", "Total", ""]}
+          head={["Data", "Cliente", "Itens", "Pagamento", "Entrega", "Total", "Pago", ""]}
           placeholder="Buscar venda…"
           rows={sales.map((s) => {
             // na edição, inclui também produtos inativos já usados nesta venda
@@ -38,7 +39,7 @@ export default async function VendasPage() {
               const p = products.find((x) => x.id === i.productId);
               if (p && !options.some((o) => o.id === p.id)) options.push({ id: p.id, name: p.name, price: p.price, unit: p.unit });
             }
-            const search = `${formatDate(s.soldAt)} ${s.customer ?? ""} ${s.notes ?? ""} ${s.items.map((i) => i.productName).join(" ")} ${s.paymentMethod ?? ""} ${s.deliveryDate ? formatDate(s.deliveryDate) : ""} ${formatBRL(s.total)}`;
+            const search = `${formatDate(s.soldAt)} ${s.customer ?? ""} ${s.notes ?? ""} ${s.items.map((i) => i.productName).join(" ")} ${s.paymentMethod ?? ""} ${s.paid ? "pago" : "pendente"} ${s.deliveryDate ? formatDate(s.deliveryDate) : ""} ${formatBRL(s.total)}`;
             return {
               key: s.id,
               search,
@@ -59,6 +60,7 @@ export default async function VendasPage() {
                 <Td className="whitespace-nowrap">{s.paymentMethod ?? <span className="text-cacau-500">—</span>}</Td>
                 <Td className="whitespace-nowrap">{s.deliveryDate ? formatDate(s.deliveryDate) : <span className="text-cacau-500">—</span>}</Td>
                 <Td className="font-medium whitespace-nowrap">{formatBRL(s.total)}</Td>
+                <Td className="whitespace-nowrap"><SalePaidCheckbox id={s.id} paid={s.paid} /></Td>
                 <RowActions>
                   <Modal variant="edit" title="Editar venda" size="lg"><SaleForm products={options} today={today} sale={s} /></Modal>
                   <DeleteButton action={deleteSale.bind(null, s.id)} confirmText="Excluir esta venda?" />

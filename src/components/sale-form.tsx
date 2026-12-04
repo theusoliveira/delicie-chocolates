@@ -17,6 +17,7 @@ export type SaleData = {
   soldAt: string;
   paymentMethod: string | null;
   deliveryDate: string | null;
+  paid: boolean;
   notes: string | null;
   items: { productId: string; quantity: number; unitPrice: string }[];
 };
@@ -90,6 +91,11 @@ export function SaleForm({ products, today, sale }: { products: Product[]; today
           <Plus className="size-4" /> Adicionar item
         </button>
       </div>
+
+      <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-cacau-800">
+        <input type="checkbox" name="paid" defaultChecked={sale?.paid ?? false} className="size-4 accent-rosa-600" />
+        Venda paga
+      </label>
 
       <Field label="Observações"><Textarea name="notes" defaultValue={sale?.notes ?? ""} placeholder="Encomenda, recado…" /></Field>
 

@@ -20,6 +20,7 @@ function parseSale(formData: FormData) {
     soldAt: formData.get("soldAt"),
     paymentMethod: formData.get("paymentMethod") ?? undefined,
     deliveryDate: formData.get("deliveryDate") ?? undefined,
+    paid: formData.get("paid") === "on",
     items,
   });
   if (!parsed.success) return { error: firstError(parsed.error) } as const;
@@ -53,6 +54,14 @@ export async function updateSale(id: string, _: ActionState, formData: FormData)
       db().insert(saleItems).values(itemRows(id, r.list)),
     ]);
     return { ok: true, message: "Venda atualizada!" };
+  }, id);
+}
+
+/** Define explicitamente o status de pagamento (não "inverte"), então cliques repetidos nunca desincronizam */
+export async function setSalePaid(id: string, paid: boolean): Promise<ActionState> {
+  return runAction(async () => {
+    await db().update(sales).set({ paid }).where(eq(sales.id, id));
+    return { ok: true, message: paid ? "Venda marcada como paga." : "Venda marcada como não paga." };
   }, id);
 }
 

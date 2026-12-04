@@ -42,6 +42,8 @@ export const sales = pgTable("sales", {
   notes: text("notes"),
   paymentMethod: text("payment_method"),
   deliveryDate: date("delivery_date", { mode: "string" }),
+  // default true: vendas antigas (anteriores a este campo) continuam contabilizadas; o formulário define o valor das novas
+  paid: boolean("paid").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("sales_sold_at_idx").on(t.soldAt)]);
 

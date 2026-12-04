@@ -52,6 +52,7 @@ export const saleSchema = z
     soldAt: isoDate,
     paymentMethod: z.enum(paymentMethods, { error: "Selecione o método de pagamento" }),
     deliveryDate: optionalDate,
+    paid: z.boolean(),
     items: z
       .array(
         z.object({

@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { and, asc, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { products, purchases, quotations, saleItems, sales, supplies } from "@/db/schema";
 
@@ -78,25 +78,27 @@ export const getQuotations = cache(async () => {
   return withVariation.reverse();
 });
 
-/** Início do mês atual e do próximo (fuso de Brasília), em YYYY-MM-DD */
-function monthRange() {
+/** Primeiro e último dia do mês atual (fuso de Brasília), em YYYY-MM-DD */
+export function currentMonthRange() {
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
   const [y, m] = today.split("-").map(Number);
   const pad = (n: number) => String(n).padStart(2, "0");
-  return { start: `${y}-${pad(m)}-01`, end: m === 12 ? `${y + 1}-01-01` : `${y}-${pad(m + 1)}-01` };
+  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return { start: `${y}-${pad(m)}-01`, end: `${y}-${pad(m)}-${pad(lastDay)}` };
 }
 
-export const getDashboard = cache(async () => {
-  const { start, end } = monthRange();
+/** Dashboard no período [start, end] (datas inclusivas). Só vendas pagas entram na contabilidade. */
+export const getDashboard = cache(async (start: string, end: string) => {
+  const paidSales = and(eq(sales.paid, true), gte(sales.soldAt, start), lte(sales.soldAt, end));
   const [[salesMonth], [purchasesMonth], [counts], topProducts] = await Promise.all([
     db()
       .select({ total: sql<string>`coalesce(sum(${sales.total}), 0)`, count: sql<number>`count(*)::int` })
       .from(sales)
-      .where(and(gte(sales.soldAt, start), lt(sales.soldAt, end))),
+      .where(paidSales),
     db()
       .select({ total: sql<string>`coalesce(sum(${purchases.total}), 0)` })
       .from(purchases)
-      .where(and(gte(purchases.purchasedAt, start), lt(purchases.purchasedAt, end))),
+      .where(and(gte(purchases.purchasedAt, start), lte(purchases.purchasedAt, end))),
     db()
       .select({ products: sql<number>`count(*)::int` })
       .from(products)
@@ -110,7 +112,7 @@ export const getDashboard = cache(async () => {
       .from(saleItems)
       .innerJoin(sales, eq(saleItems.saleId, sales.id))
       .innerJoin(products, eq(saleItems.productId, products.id))
-      .where(and(gte(sales.soldAt, start), lt(sales.soldAt, end)))
+      .where(paidSales)
       .groupBy(products.id, products.name)
       .orderBy(desc(sql`sum(${saleItems.quantity})`))
       .limit(5),
