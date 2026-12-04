@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LayoutDashboard } from "lucide-react";
 import { Card, Input, PageHeader } from "@/components/ui";
-import { defaultRange, getDashboard } from "@/lib/queries";
+import { presetRanges, getDashboard } from "@/lib/queries";
 import { formatBRL, formatDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -11,12 +11,12 @@ const isDate = (v: unknown): v is string =>
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ de?: string; ate?: string }> }) {
   const sp = await searchParams;
-  const def = defaultRange();
+  const presets = presetRanges();
+  const def = presets[0];
   let start = isDate(sp.de) ? sp.de : def.start;
   let end = isDate(sp.ate) ? sp.ate : def.end;
   if (start > end) [start, end] = [end, start];
   const d = await getDashboard(start, end);
-  const isDefault = start === def.start && end === def.end;
   const period = `${formatDate(start)} a ${formatDate(end)}`;
 
   const stats = [
@@ -29,6 +29,21 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHeader title="Olá, Deliciê! 💗" subtitle={`Resumo de ${period} · só vendas pagas`} icon={<LayoutDashboard />} />
+      <div className="mb-3 flex flex-wrap gap-2">
+        {presets.map((p) => {
+          const active = p.start === start && p.end === end;
+          return (
+            <Link
+              key={p.key}
+              href={`/?de=${p.start}&ate=${p.end}`}
+              aria-current={active ? "true" : undefined}
+              className={`rounded-full border px-3 py-1.5 text-sm font-medium transition ${active ? "border-rosa-600 bg-rosa-600 text-white" : "border-cacau-200 bg-white text-cacau-700 hover:border-rosa-300 hover:bg-rosa-50"}`}
+            >
+              {p.label}
+            </Link>
+          );
+        })}
+      </div>
       <form method="get" className="mb-6 flex flex-wrap items-end gap-3 rounded-2xl border border-cacau-100 bg-white p-4 shadow-sm">
         <label className="flex flex-col gap-1.5">
           <span className="text-xs font-medium uppercase tracking-wide text-cacau-500">Data início</span>
@@ -39,7 +54,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <Input name="ate" type="date" defaultValue={end} required />
         </label>
         <button type="submit" className="rounded-lg bg-rosa-600 px-4 py-2 text-sm font-medium text-white hover:bg-rosa-700">Filtrar</button>
-        {!isDefault && <Link href="/" className="py-2 text-sm font-medium text-rosa-600 hover:text-rosa-700">Últimos 3 meses</Link>}
       </form>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => (

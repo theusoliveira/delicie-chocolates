@@ -78,12 +78,17 @@ export const getQuotations = cache(async () => {
   return withVariation.reverse();
 });
 
-/** Período padrão do dashboard: do 1º dia de 2 meses atrás até hoje (3 meses, contando o atual), fuso de Brasília */
-export function defaultRange() {
+/** Períodos pré-definidos do dashboard (fuso de Brasília). O primeiro é o padrão. */
+export function presetRanges() {
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
   const [y, m] = today.split("-").map(Number);
-  const first = new Date(Date.UTC(y, m - 3, 1)).toISOString().slice(0, 10);
-  return { start: first, end: today };
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  return [
+    { key: "3m", label: "Últimos 3 meses", start: iso(new Date(Date.UTC(y, m - 3, 1))), end: today },
+    { key: "mes", label: "Este mês", start: iso(new Date(Date.UTC(y, m - 1, 1))), end: today },
+    { key: "mes-passado", label: "Mês passado", start: iso(new Date(Date.UTC(y, m - 2, 1))), end: iso(new Date(Date.UTC(y, m - 1, 0))) },
+    { key: "ano", label: "Este ano", start: `${y}-01-01`, end: today },
+  ];
 }
 
 /** Dashboard no período [start, end] (datas inclusivas). Só vendas pagas entram na contabilidade. */
