@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LayoutDashboard } from "lucide-react";
 import { Card, Input, PageHeader } from "@/components/ui";
-import { currentMonthRange, getDashboard } from "@/lib/queries";
+import { defaultRange, getDashboard } from "@/lib/queries";
 import { formatBRL, formatDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -11,15 +11,13 @@ const isDate = (v: unknown): v is string =>
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ de?: string; ate?: string }> }) {
   const sp = await searchParams;
-  const def = currentMonthRange();
+  const def = defaultRange();
   let start = isDate(sp.de) ? sp.de : def.start;
   let end = isDate(sp.ate) ? sp.ate : def.end;
   if (start > end) [start, end] = [end, start];
   const d = await getDashboard(start, end);
   const isDefault = start === def.start && end === def.end;
-  const period = isDefault
-    ? new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "America/Sao_Paulo" })
-    : `${formatDate(start)} a ${formatDate(end)}`;
+  const period = `${formatDate(start)} a ${formatDate(end)}`;
 
   const stats = [
     { label: "Vendas no período", value: formatBRL(d.revenue), hint: `${d.salesCount} venda(s)` },
@@ -41,7 +39,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <Input name="ate" type="date" defaultValue={end} required />
         </label>
         <button type="submit" className="rounded-lg bg-rosa-600 px-4 py-2 text-sm font-medium text-white hover:bg-rosa-700">Filtrar</button>
-        {!isDefault && <Link href="/" className="py-2 text-sm font-medium text-rosa-600 hover:text-rosa-700">Mês atual</Link>}
+        {!isDefault && <Link href="/" className="py-2 text-sm font-medium text-rosa-600 hover:text-rosa-700">Últimos 3 meses</Link>}
       </form>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => (

@@ -78,13 +78,12 @@ export const getQuotations = cache(async () => {
   return withVariation.reverse();
 });
 
-/** Primeiro e último dia do mês atual (fuso de Brasília), em YYYY-MM-DD */
-export function currentMonthRange() {
+/** Período padrão do dashboard: do 1º dia de 2 meses atrás até hoje (3 meses, contando o atual), fuso de Brasília */
+export function defaultRange() {
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
   const [y, m] = today.split("-").map(Number);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  return { start: `${y}-${pad(m)}-01`, end: `${y}-${pad(m)}-${pad(lastDay)}` };
+  const first = new Date(Date.UTC(y, m - 3, 1)).toISOString().slice(0, 10);
+  return { start: first, end: today };
 }
 
 /** Dashboard no período [start, end] (datas inclusivas). Só vendas pagas entram na contabilidade. */
