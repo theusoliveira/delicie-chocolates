@@ -45,22 +45,22 @@ export default async function VendasPage() {
               search,
               node: (
               <tr key={s.id} className="align-top">
-                <Td className="whitespace-nowrap">{formatDate(s.soldAt)}</Td>
-                <Td>
+                <Td label="Data" className="whitespace-nowrap">{formatDate(s.soldAt)}</Td>
+                <Td label="Cliente">
                   {s.customer ?? <span className="text-cacau-500">—</span>}
                   {s.notes && <LinkifiedText text={s.notes} className="max-w-[16rem] text-xs text-cacau-500" />}
                 </Td>
-                <Td>
+                <Td label="Itens">
                   <ul className="space-y-0.5 text-xs">
                     {s.items.map((i, idx) => (
                       <li key={idx}>{i.quantity}× {i.productName} <span className="text-cacau-500">({formatBRL(i.unitPrice)})</span></li>
                     ))}
                   </ul>
                 </Td>
-                <Td className="whitespace-nowrap">{s.paymentMethod ?? <span className="text-cacau-500">—</span>}</Td>
-                <Td className="whitespace-nowrap">{s.deliveryDate ? formatDate(s.deliveryDate) : <span className="text-cacau-500">—</span>}</Td>
-                <Td className="font-medium whitespace-nowrap">{formatBRL(s.total)}</Td>
-                <Td className="whitespace-nowrap"><SalePaidCheckbox id={s.id} paid={s.paid} /></Td>
+                <Td label="Pagamento" className="whitespace-nowrap">{s.paymentMethod ?? <span className="text-cacau-500">—</span>}</Td>
+                <Td label="Entrega" className="whitespace-nowrap">{s.deliveryDate ? formatDate(s.deliveryDate) : <span className="text-cacau-500">—</span>}</Td>
+                <Td label="Total" className="font-medium whitespace-nowrap">{formatBRL(s.total)}</Td>
+                <Td label="Pago" className="whitespace-nowrap"><SalePaidCheckbox id={s.id} paid={s.paid} /></Td>
                 <RowActions>
                   <Modal variant="edit" title="Editar venda" size="lg"><SaleForm products={options} today={today} sale={s} /></Modal>
                   <DeleteButton action={deleteSale.bind(null, s.id)} confirmText="Excluir esta venda?" />

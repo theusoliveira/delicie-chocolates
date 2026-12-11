@@ -39,10 +39,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6 md:items-end md:px-6"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6 md:items-end md:px-6"
       >
         {toasts.map((t) => (
-          <div key={t.id} className="pointer-events-auto flex max-w-sm items-center gap-2 rounded-xl bg-cacau-900 px-4 py-3 text-sm text-white shadow-lg">
+          <div key={t.id} className="pointer-events-auto flex w-full max-w-sm sm:w-auto items-center gap-2 rounded-xl bg-cacau-900 px-4 py-3 text-sm text-white shadow-lg">
             <CheckCircle2 className="size-4 shrink-0 text-emerald-400" />
             <span>{t.message}</span>
             <button type="button" onClick={() => dismiss(t.id)} aria-label="Fechar aviso" className="ml-1 rounded p-0.5 text-cacau-200 hover:text-white">

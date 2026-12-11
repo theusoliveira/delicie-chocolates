@@ -71,8 +71,31 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 
 @media (max-width: 767px) {
   /* espaço para a barra de abas fixa */
-  main { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  .app-main { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 }
+
+/* Telas estreitas (celular e tablet em pé): a tabela vira uma lista de cartões, sem rolagem horizontal.
+   Cada <td data-label="…"> mostra o rótulo da coluna ao lado do valor. */
+@media (max-width: 1023px) {
+  .rtable, .rtable tbody, .rtable tr, .rtable td { display: block; }
+  .rtable thead { display: none; }
+  .rtable tr { padding: 0.75rem 0; }
+  .rtable td { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.25rem 0.25rem; white-space: normal; }
+  .rtable td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 5.5rem;
+    padding-top: 0.15rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-cacau-500);
+  }
+  .rtable td.row-actions { display: block; padding-top: 0.5rem; }
+}
+
+/* iOS: campos de data estouram a largura e ficam com altura diferente dos demais */
+input[type="date"] { min-width: 0; -webkit-appearance: none; appearance: none; min-height: 2.5rem; }
 
 /* Alvos de toque confortáveis em telas touch */
 @media (pointer: coarse) {

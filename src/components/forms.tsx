@@ -76,7 +76,7 @@ export function DeleteButton({ action, confirmText = "Excluir este registro?" }:
         }}
         title="Excluir"
         aria-label="Excluir"
-        className="rounded-md p-1.5 text-cacau-300 transition hover:bg-red-50 hover:text-red-600"
+        className="rounded-md p-2.5 text-cacau-300 transition hover:bg-red-50 hover:text-red-600 md:p-1.5"
       >
         <Trash2 className="size-4" />
       </button>
@@ -93,7 +93,7 @@ export function DeleteButton({ action, confirmText = "Excluir este registro?" }:
           >
             <p className="text-sm text-cacau-700">{confirmText}</p>
             {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-cacau-200 px-4 py-2 text-sm font-medium text-cacau-700 hover:bg-cacau-50">
                 Cancelar
               </button>
