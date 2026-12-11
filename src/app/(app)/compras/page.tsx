@@ -33,12 +33,12 @@ export default async function ComprasPage() {
             search: `${formatDate(p.purchasedAt)} ${p.description ?? ""} ${formatQty(p.quantity)} ${formatBRL(p.unitPrice)} ${formatBRL(p.total)} ${p.supplier ?? ""}`,
             node: (
             <tr key={p.id}>
-              <Td className="whitespace-nowrap">{formatDate(p.purchasedAt)}</Td>
-              <Td className="font-medium">{p.description ?? <span className="text-cacau-500">—</span>}</Td>
-              <Td className="whitespace-nowrap">{formatQty(p.quantity)}{p.unit ? ` ${p.unit}` : ""}</Td>
-              <Td>{formatBRL(p.unitPrice)}</Td>
-              <Td className="font-medium">{formatBRL(p.total)}</Td>
-              <Td className="text-cacau-500">{p.supplier ?? "—"}</Td>
+              <Td label="Data" className="whitespace-nowrap">{formatDate(p.purchasedAt)}</Td>
+              <Td label="Descrição" className="font-medium">{p.description ?? <span className="text-cacau-500">—</span>}</Td>
+              <Td label="Qtd." className="whitespace-nowrap">{formatQty(p.quantity)}{p.unit ? ` ${p.unit}` : ""}</Td>
+              <Td label="Unit.">{formatBRL(p.unitPrice)}</Td>
+              <Td label="Total" className="font-medium">{formatBRL(p.total)}</Td>
+              <Td label="Fornecedor" className="text-cacau-500">{p.supplier ?? "—"}</Td>
               <RowActions>
                 <Modal variant="edit" title="Editar compra"><PurchaseForm purchase={p} /></Modal>
                 <DeleteButton action={deletePurchase.bind(null, p.id)} confirmText="Excluir esta compra?" />

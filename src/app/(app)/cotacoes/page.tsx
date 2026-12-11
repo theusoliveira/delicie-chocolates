@@ -35,14 +35,14 @@ export default async function CotacoesPage() {
             search: `${formatDate(q.quotedAt)} ${q.itemName} ${q.itemType} ${formatBRL(q.price)} ${q.supplier ?? ""} ${q.notes ?? ""}`,
             node: (
             <tr key={q.id}>
-              <Td className="whitespace-nowrap">{formatDate(q.quotedAt)}</Td>
+              <Td label="Data" className="whitespace-nowrap">{formatDate(q.quotedAt)}</Td>
               <Td>
                 <p className="font-medium">{q.itemName}</p>
                 {q.notes && <LinkifiedText text={q.notes} className="max-w-[16rem] text-xs text-cacau-500" />}
               </Td>
-              <Td><Badge tone={q.itemType === "produto" ? "rosa" : "neutral"}>{q.itemType}</Badge></Td>
-              <Td className="font-medium">{formatBRL(q.price)}</Td>
-              <Td>
+              <Td label="Tipo"><Badge tone={q.itemType === "produto" ? "rosa" : "neutral"}>{q.itemType}</Badge></Td>
+              <Td label="Preço" className="font-medium">{formatBRL(q.price)}</Td>
+              <Td label="Variação">
                 {q.variation === null ? (
                   <span className="text-cacau-500">—</span>
                 ) : (
@@ -51,7 +51,7 @@ export default async function CotacoesPage() {
                   </Badge>
                 )}
               </Td>
-              <Td className="text-cacau-500">{q.supplier ?? "—"}</Td>
+              <Td label="Fornecedor" className="text-cacau-500">{q.supplier ?? "—"}</Td>
               <RowActions>
                 <Modal variant="edit" title="Editar cotação">
                   <QuotationForm products={list} today={today} quotation={q} />

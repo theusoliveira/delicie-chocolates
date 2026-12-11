@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Entrar" };
 
 export default function LoginPage() {
   return (
-    <main className="grid min-h-dvh place-items-center px-4 py-10">
+    <main className="grid min-h-dvh place-items-center px-4 py-[max(2.5rem,env(safe-area-inset-top))]">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
           <span className="grid size-16 place-items-center rounded-full bg-rosa-300 text-3xl">🍫</span>

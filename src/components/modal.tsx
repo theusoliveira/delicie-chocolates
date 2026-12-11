@@ -51,17 +51,17 @@ export function Dialog({ title, onClose, children, size = "md" }: DialogProps) {
       onClick={(e) => {
         if (pressedOnBackdrop.current && e.target === e.currentTarget) onClose();
       }}
-      className={`m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white p-0 text-cacau-900 shadow-xl backdrop:bg-cacau-900/60 ${
+      className={`m-auto max-h-[92dvh] w-[calc(100%-1rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white p-0 text-cacau-900 shadow-xl backdrop:bg-cacau-900/60 ${
         size === "lg" ? "max-w-2xl" : "max-w-md"
       }`}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-cacau-100 px-5 py-4">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-cacau-100 bg-white px-4 py-3 sm:px-5 sm:py-4">
         <h2 id={titleId} className="font-display text-lg font-semibold text-cacau-800">{title}</h2>
-        <button type="button" onClick={onClose} aria-label="Fechar" className="rounded-md p-1.5 text-cacau-500 hover:bg-cacau-50 hover:text-cacau-700">
+        <button type="button" onClick={onClose} aria-label="Fechar" className="rounded-md p-2 text-cacau-500 hover:bg-cacau-50 hover:text-cacau-700">
           <X className="size-5" />
         </button>
       </div>
-      <div className="p-5">{children}</div>
+      <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5">{children}</div>
     </dialog>
   );
 }
@@ -97,7 +97,7 @@ export function Modal({ title, variant, label, size, children }: ModalProps) {
           onClick={() => setOpen(true)}
           title="Editar"
           aria-label="Editar"
-          className="rounded-md p-1.5 text-cacau-300 transition hover:bg-rosa-50 hover:text-rosa-600"
+          className="rounded-md p-2.5 text-cacau-300 transition hover:bg-rosa-50 hover:text-rosa-600 md:p-1.5"
         >
           <Pencil className="size-4" />
         </button>

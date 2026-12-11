@@ -37,8 +37,8 @@ export default async function ProdutosPage() {
                 <p className="font-medium">{p.name}</p>
                 {p.description && <LinkifiedText text={p.description} className="max-w-[16rem] text-xs text-cacau-500" />}
               </Td>
-              <Td className="whitespace-nowrap">{formatBRL(p.price)} <span className="text-cacau-500">/{p.unit}</span></Td>
-              <Td>
+              <Td label="Preço" className="whitespace-nowrap">{formatBRL(p.price)} <span className="text-cacau-500">/{p.unit}</span></Td>
+              <Td label="Status">
                 <ProductSwitch id={p.id} active={p.active} name={p.name} />
               </Td>
               <RowActions>

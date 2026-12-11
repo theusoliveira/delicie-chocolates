@@ -5,13 +5,13 @@ export const inputClass =
 
 export function PageHeader({ title, subtitle, icon, action }: { title: string; subtitle?: string; icon?: ReactNode; action?: ReactNode }) {
   return (
-    <header className="mb-6 flex items-center gap-3 sm:mb-8 sm:gap-4">
-      {icon && <div className="grid size-12 place-items-center rounded-2xl bg-rosa-100 text-rosa-600">{icon}</div>}
-      <div className="min-w-0 flex-1">
+    <header className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-3 sm:mb-8 sm:gap-x-4">
+      {icon && <div className="grid size-10 shrink-0 place-items-center rounded-2xl bg-rosa-100 text-rosa-600 sm:size-12">{icon}</div>}
+      <div className="min-w-[10rem] flex-1">
         <h1 className="font-display text-2xl font-semibold text-cacau-900 sm:text-3xl">{title}</h1>
         {subtitle && <p className="text-sm text-cacau-500">{subtitle}</p>}
       </div>
-      {action}
+      {action && <div className="shrink-0">{action}</div>}
     </header>
   );
 }
@@ -20,7 +20,7 @@ export function Card({ title, children, className = "", action }: { title?: stri
   return (
     <section className={`min-w-0 rounded-2xl border border-cacau-100 bg-white p-4 shadow-sm sm:p-6 ${className}`}>
       {(title || action) && (
-        <div className="mb-4 flex items-center justify-between gap-2">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           {title && <h2 className="font-display text-lg font-semibold text-cacau-800">{title}</h2>}
           {action}
         </div>
@@ -46,7 +46,7 @@ export const Textarea = (props: ComponentProps<"textarea">) => <textarea rows={2
 export function Table({ head, children, empty }: { head: string[]; children: ReactNode; empty?: boolean }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="rtable w-full text-sm">
         <thead>
           <tr className="border-b border-cacau-100 text-left text-xs uppercase tracking-wide text-cacau-500">
             {head.map((h) => (
@@ -61,8 +61,9 @@ export function Table({ head, children, empty }: { head: string[]; children: Rea
   );
 }
 
-export const Td = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <td className={`px-3 py-2.5 text-cacau-800 ${className}`}>{children}</td>
+/** `label` aparece ao lado do valor quando a tabela vira lista de cartões (telas estreitas) */
+export const Td = ({ children, className = "", label }: { children: ReactNode; className?: string; label?: string }) => (
+  <td data-label={label} className={`px-3 py-2.5 text-cacau-800 ${className}`}>{children}</td>
 );
 
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "success" | "danger" | "rosa" }) {
@@ -77,5 +78,5 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
 
 /** Editar + excluir lado a lado na última coluna da tabela */
 export const RowActions = ({ children }: { children: ReactNode }) => (
-  <td className="px-3 py-2.5"><div className="flex items-center justify-end gap-0.5">{children}</div></td>
+  <td className="row-actions px-3 py-2.5"><div className="flex items-center justify-end gap-1 md:gap-0.5">{children}</div></td>
 );

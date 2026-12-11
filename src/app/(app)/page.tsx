@@ -29,7 +29,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHeader title="Olá, Deliciê! 💗" subtitle={`Resumo de ${period} · só vendas pagas`} icon={<LayoutDashboard />} />
-      <div className="mb-3 flex flex-wrap gap-2">
+      <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {presets.map((p) => {
           const active = p.start === start && p.end === end;
           return (
@@ -37,14 +37,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               key={p.key}
               href={`/?de=${p.start}&ate=${p.end}`}
               aria-current={active ? "true" : undefined}
-              className={`rounded-full border px-3 py-1.5 text-sm font-medium transition ${active ? "border-rosa-600 bg-rosa-600 text-white" : "border-cacau-200 bg-white text-cacau-700 hover:border-rosa-300 hover:bg-rosa-50"}`}
+              className={`shrink-0 rounded-full border px-3 py-2 text-sm font-medium whitespace-nowrap transition ${active ? "border-rosa-600 bg-rosa-600 text-white" : "border-cacau-200 bg-white text-cacau-700 hover:border-rosa-300 hover:bg-rosa-50"}`}
             >
               {p.label}
             </Link>
           );
         })}
       </div>
-      <form method="get" className="mb-6 flex flex-wrap items-end gap-3 rounded-2xl border border-cacau-100 bg-white p-4 shadow-sm">
+      <form method="get" className="mb-6 grid grid-cols-2 items-end gap-3 rounded-2xl border border-cacau-100 bg-white p-3 shadow-sm sm:flex sm:flex-wrap sm:p-4">
         <label className="flex flex-col gap-1.5">
           <span className="text-xs font-medium uppercase tracking-wide text-cacau-500">Data início</span>
           <Input name="de" type="date" defaultValue={start} required />
@@ -53,13 +53,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <span className="text-xs font-medium uppercase tracking-wide text-cacau-500">Data fim</span>
           <Input name="ate" type="date" defaultValue={end} required />
         </label>
-        <button type="submit" className="rounded-lg bg-rosa-600 px-4 py-2 text-sm font-medium text-white hover:bg-rosa-700">Filtrar</button>
+        <button type="submit" className="col-span-2 rounded-lg bg-rosa-600 px-4 py-2 text-sm font-medium text-white hover:bg-rosa-700">Filtrar</button>
       </form>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map((s) => (
-          <Card key={s.label}>
+          <Card key={s.label} className="p-3! sm:p-6!">
             <p className="text-xs uppercase tracking-wide text-cacau-500">{s.label}</p>
-            <p className={`mt-2 font-display text-2xl font-semibold ${s.tone ?? "text-cacau-900"}`}>{s.value}</p>
+            <p className={`mt-2 font-display text-lg font-semibold break-words sm:text-2xl ${s.tone ?? "text-cacau-900"}`}>{s.value}</p>
             <p className="mt-1 text-xs text-cacau-500">{s.hint}</p>
           </Card>
         ))}
@@ -74,9 +74,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               {d.topProducts.map((p, i) => (
                 <li key={p.name} className="flex items-center gap-3">
                   <span className="grid size-7 place-items-center rounded-full bg-rosa-100 text-xs font-semibold text-rosa-700">{i + 1}</span>
-                  <span className="flex-1 text-sm">{p.name}</span>
-                  <span className="text-sm text-cacau-500">{p.qty} un</span>
-                  <span className="w-24 text-right text-sm font-medium">{formatBRL(p.revenue)}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm">{p.name}</span>
+                  <span className="shrink-0 text-sm text-cacau-500">{p.qty} un</span>
+                  <span className="w-20 shrink-0 text-right text-sm font-medium sm:w-24">{formatBRL(p.revenue)}</span>
                 </li>
               ))}
             </ul>
@@ -90,7 +90,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               { href: "/produtos", label: "Novo produto", emoji: "🍫" },
               { href: "/cotacoes", label: "Nova cotação", emoji: "📋" },
             ].map((a) => (
-              <Link key={a.href} href={a.href as "/vendas"} className="rounded-xl border border-cacau-100 p-4 transition hover:border-rosa-300 hover:bg-rosa-50">
+              <Link key={a.href} href={a.href as "/vendas"} className="rounded-xl border border-cacau-100 p-3 transition sm:p-4 hover:border-rosa-300 hover:bg-rosa-50">
                 <span className="text-2xl">{a.emoji}</span>
                 <p className="mt-2 text-sm font-medium">{a.label}</p>
               </Link>
